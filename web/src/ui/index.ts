@@ -1,5 +1,5 @@
 export { Button, ButtonLink, buttonClass } from "./Button.tsx"
-export { ChipGroup, ChoiceChip } from "./Chip.tsx"
+export { ChipGroup, ChoiceChip, SelectChip } from "./Chip.tsx"
 export { cx } from "./cx.ts"
 export { Dialog, useModalDialog } from "./Dialog.tsx"
 export { Field } from "./Field.tsx"

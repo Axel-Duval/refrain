@@ -4,6 +4,7 @@ import { cx } from "../ui/cx.ts"
 // source. They come from the Memory icon set (https://pictogrammers.com/library/memory/).
 const ICONS = {
   "arrow-left": "icon-[memory--arrow-left]",
+  "chevron-down": "icon-[memory--chevron-down]",
   download: "icon-[memory--download]",
   login: "icon-[memory--login]",
   logout: "icon-[memory--logout]",

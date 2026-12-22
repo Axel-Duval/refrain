@@ -229,7 +229,7 @@ test("filters the songs by capo, along with the search", async ({ page }) => {
       (song) => fetch("/api/songs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(song) }),
       { title, capo, artist: "", content: "[C]La", tuning: "", sourceUrl: "" }
     )
-  const filter = page.getByRole("group", { name: "Filtrer par capo" })
+  const filter = page.getByRole("combobox", { name: "Filtrer par capo" })
   const songs = page.getByRole("list", { name: "Chansons" }).getByRole("listitem")
 
   await add("Libre", 0)
@@ -241,10 +241,10 @@ test("filters the songs by capo, along with the search", async ({ page }) => {
   await add("Vent", 2)
   await add("Vague", 2)
   await page.reload()
-  await expect(filter.getByRole("radio")).toHaveCount(4)
-  await filter.getByText("Sans", { exact: true }).click()
+  await expect(filter.getByRole("option")).toHaveText(["Tous", "Sans", "2", "10"])
+  await filter.selectOption("Sans")
   await expect(songs).toHaveText([/Libre/])
-  await filter.getByText("2", { exact: true }).click()
+  await filter.selectOption("2")
   await expect(songs).toHaveText([/Vague/, /Vent/])
   await page.getByRole("searchbox").fill("vent")
   await expect(songs).toHaveText([/Vent/])
@@ -253,10 +253,13 @@ test("filters the songs by capo, along with the search", async ({ page }) => {
   await songs.getByRole("link").click()
   await expect(page.getByText("Capo 2")).toBeVisible()
   await page.goBack()
-  await expect(filter.getByRole("radio", { name: "2", exact: true })).toBeChecked()
+  await expect(filter).toHaveValue("2")
   await expect(songs).toHaveText([/Vent/])
   await page.getByRole("searchbox").fill("")
-  await filter.getByText("Tous", { exact: true }).click()
+  await filter.selectOption("Tous")
   await expect(songs).toHaveCount(4)
+
+  await page.getByRole("combobox", { name: "Trier par" }).selectOption("Récentes")
+  await expect(songs).toHaveText([/Vague/, /Vent/, /Haute/, /Libre/])
   await noSidewaysScroll(page)
 })

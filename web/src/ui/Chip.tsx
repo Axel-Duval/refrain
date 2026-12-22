@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import { cx } from "./cx.ts"
 import { PRESS } from "./press.ts"
 
@@ -38,6 +38,44 @@ export function ChoiceChip({
       <input type="radio" className="sr-only" {...props} />
       {children}
     </label>
+  )
+}
+
+// A chip that opens the device's own list of choices. The real <select> lies invisible over the chip, which is therefore only
+// as wide as what it shows (`children`), and not as the longest option.
+export function SelectChip({
+  active = false,
+  children,
+  className,
+  options,
+  ...props
+}: Omit<ComponentProps<"select">, "className" | "children"> & {
+  readonly active?: boolean
+  readonly children: ReactNode
+  readonly className?: string
+  readonly options: ReadonlyArray<{ readonly value: string; readonly label: string }>
+}) {
+  return (
+    <span
+      className={cx(
+        CHIP,
+        "relative",
+        active && ACTIVE,
+        "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
+        className
+      )}
+    >
+      <span className="flex items-center gap-1 whitespace-nowrap" aria-hidden="true">
+        {children}
+      </span>
+      <select className="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0" {...props}>
+        {options.map(({ label, value }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </span>
   )
 }
 

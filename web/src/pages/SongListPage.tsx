@@ -6,7 +6,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { Icon } from "../components/Icon.tsx"
 import { useSnapshot } from "../lib/library.ts"
 import { useStored } from "../lib/useStored.ts"
-import { ButtonLink, ChipGroup, ChoiceChip, Empty, Input } from "../ui/index.ts"
+import { ButtonLink, Empty, Input, SelectChip } from "../ui/index.ts"
 
 export function SongListPage() {
   const { songs } = useSnapshot()
@@ -31,6 +31,8 @@ export function SongListPage() {
     () => searchSongs(capo === null ? sorted : sorted.filter((song) => song.capo === capo), query),
     [sorted, query, capo]
   )
+
+  const capoLabel = (fret: number | null) => (fret === null ? t("list.capo.all") : fret === 0 ? t("list.capo.none") : String(fret))
 
   if (songs.length === 0)
     return (
@@ -57,31 +59,29 @@ export function SongListPage() {
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
-      <ChipGroup className="mb-3 last-of-type:mb-4" aria-label={t("list.sort")}>
-        {SORTS.map((value) => (
-          <ChoiceChip key={value} name="sort" checked={sort === value} onChange={() => setSort(value)}>
-            {t(`list.sort.${value}`)}
-          </ChoiceChip>
-        ))}
-      </ChipGroup>
-      {capos.length > 1 && (
-        <ChipGroup className="mb-4 items-center" aria-label={t("list.capo.filter")}>
-          <span className="mr-1 text-[0.92rem] font-extrabold" aria-hidden="true">
-            {t("list.capo")}
-          </span>
-          {[null, ...capos].map((fret) => (
-            <ChoiceChip
-              key={fret}
-              name="capo"
-              className="min-w-[44px] justify-center px-[0.8rem]"
-              checked={capo === fret}
-              onChange={() => setChosenCapo(fret === null ? null : String(fret))}
-            >
-              {fret === null ? t("list.capo.all") : fret === 0 ? t("list.capo.none") : fret}
-            </ChoiceChip>
-          ))}
-        </ChipGroup>
-      )}
+      <div className="mb-4 flex flex-wrap gap-[0.45rem]">
+        <SelectChip
+          aria-label={t("list.sort")}
+          value={sort}
+          onChange={(event) => setSort(SORTS.find((value) => value === event.target.value) ?? "title")}
+          options={SORTS.map((value) => ({ value, label: t(`list.sort.${value}`) }))}
+        >
+          {t("list.sort.value", { value: t(`list.sort.${sort}`) })}
+          <Icon name="chevron-down" />
+        </SelectChip>
+        {capos.length > 1 && (
+          <SelectChip
+            aria-label={t("list.capo.filter")}
+            active={capo !== null}
+            value={capo ?? ""}
+            onChange={(event) => setChosenCapo(event.target.value || null)}
+            options={[{ value: "", label: capoLabel(null) }, ...capos.map((fret) => ({ value: String(fret), label: capoLabel(fret) }))]}
+          >
+            {t("list.capo.value", { value: capoLabel(capo) })}
+            <Icon name="chevron-down" />
+          </SelectChip>
+        )}
+      </div>
       {results.length === 0 ? (
         <Empty as="p">{t("list.noMatch")}</Empty>
       ) : (
