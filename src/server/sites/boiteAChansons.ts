@@ -1,6 +1,10 @@
 import { Parser } from "htmlparser2"
 import type { SongPage } from "./index.ts"
 
+// Every song also exists under a language, /en/partitions/...: it is the same sheet, read from its French address so that it
+// is recognized when added twice.
+export const frenchAddress = (url: URL): URL => new URL(url.pathname.replace(/^\/[a-z]{2}(?=\/partitions\/)/, "") + url.search, url)
+
 const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10 }
 
 // "Capo III", as the site writes it, or "Capo 3".
@@ -15,7 +19,7 @@ const readCapo = (text: string): number => {
 }
 
 const readTuning = (text: string): string => {
-  const tuning = text.replace(/^\s*Accordage\s*:\s*/i, "").trim()
+  const tuning = text.replace(/^[^:]*:\s*/, "").trim()
   return /\(standard\)/i.test(tuning) ? "" : tuning
 }
 
@@ -66,8 +70,8 @@ export const readBoiteAChansons = (html: string): SongPage | null => {
   })
   parser.end(html)
 
-  // "Title (Artist) - Paroles et accords - ...": the page itself only has them in capitals.
-  const names = /^(.+) \((.+?)\) - Paroles et accords/.exec(heading)
+  // "Title (Artist) - Paroles et accords - ...", the end depending on the language: the page itself only has them in capitals.
+  const names = /^(.+) \((.+?)\) - /.exec(heading)
   if (names === null) return null
   return {
     title: names[1]!,

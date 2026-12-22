@@ -38,8 +38,10 @@ export const SONG_URL = "https://tabs.ultimate-guitar.com/tab/les-eoliennes/peti
 // A song page as La Boîte à chansons serves it, with the same markup. The song is made up.
 const chord = (name: string) => `<span class="sI"><span class="a" data-a="${name}" data-aff="${name}" data-i="0"></span></span>`
 
-export const boiteAChansonsPage = (overrides: { readonly capo?: string; readonly tuning?: string } = {}) => `<!doctype html><html><head>
-<meta property="og:title" content="L&#039;orage (d&#039;été) (Les Éoliennes) - Paroles et accords - La Boîte à chansons &#9835;"></head><body>
+export const boiteAChansonsPage = (
+  overrides: { readonly capo?: string; readonly tuning?: string; readonly subtitle?: string } = {}
+) => `<!doctype html><html><head>
+<meta property="og:title" content="L&#039;orage (d&#039;été) (Les Éoliennes) - ${overrides.subtitle ?? "Paroles et accords"} - La Boîte à chansons &#9835;"></head><body>
 <h1><div id="dTitreChanson">L'ORAGE (D'ÉTÉ)</div></h1>
 <div style="display:none;" class="dCapo" id="dAccordage">${overrides.tuning ?? "Accordage : E–A–D–G–B–E (Standard)"}</div>
 <div class="dCapo" id="dCapo">${overrides.capo ?? "Capo IV"}</div>

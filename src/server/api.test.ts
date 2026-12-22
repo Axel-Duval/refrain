@@ -138,6 +138,18 @@ describe("import from a link", () => {
     expect((await importUrl(BOITE_URL)).json.code).toBe("noSongFound")
   })
 
+  it("reads the other languages of La Boîte à chansons as the same song", async () => {
+    site = () => new Response(boiteAChansonsPage({ subtitle: "Lyrics and chords", tuning: "Tuning: D–A–D–G–B–E (Drop D)" }))
+    const { json } = await importUrl(BOITE_URL.replace("/partitions/", "/en/partitions/"))
+    expect(json).toMatchObject({
+      title: "L'orage (d'été)",
+      artist: "Les Éoliennes",
+      tuning: "D–A–D–G–B–E (Drop D)",
+      sourceUrl: BOITE_URL
+    })
+    expect(fetched).toEqual([BOITE_URL])
+  })
+
   it("leaves capo and tuning out when the page has none", async () => {
     site = () => new Response(ultimateGuitarPage({ meta: [] }))
     expect((await importUrl(SONG_URL)).json).toMatchObject({ capo: 0, tuning: "" })

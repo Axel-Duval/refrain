@@ -27,7 +27,7 @@ const readLimited = async (response: Response): Promise<Uint8Array> => {
 
 // Redirects are followed by hand so that every hop stays on a supported site.
 const download = async (fetch: typeof globalThis.fetch, start: URL, signal: AbortSignal) => {
-  let url = start
+  let url = siteOf(start)?.canonical?.(start) ?? start
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const site: Site | undefined = siteOf(url)
     if (site === undefined) throw failed("siteNotSupported")
