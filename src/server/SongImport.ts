@@ -9,7 +9,7 @@ import type { Site } from "./sites/index.ts"
 const MAX_PAGE_BYTES = 5_000_000
 const TIMEOUT_MS = 15_000
 const MAX_REDIRECTS = 5
-const USER_AGENT = "Mozilla/5.0 (compatible; Refrain/0.1; personal songbook)"
+const USER_AGENT = "Mozilla/5.0 (compatible; Refrain/1.0; +https://github.com/Axel-Duval/refrain)"
 
 const failed = (code: ErrorCode, detail?: string) => new ImportFailed(errorFields(code, detail))
 

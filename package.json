@@ -1,12 +1,15 @@
 {
   "name": "refrain",
-  "version": "0.1.0",
-  "description": "Carnet de chansons hors ligne : paroles et accords de guitare, import par lien",
+  "version": "1.0.0",
+  "description": "Self-hosted guitar songbook: save lyrics and chords from a link, play them offline",
+  "license": "MIT",
   "author": "Axel Duval",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Axel-Duval/refrain.git"
   },
+  "bugs": "https://github.com/Axel-Duval/refrain/issues",
+  "homepage": "https://github.com/Axel-Duval/refrain#readme",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.16.1",

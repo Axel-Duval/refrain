@@ -1,13 +1,10 @@
 services:
   refrain:
-    build: .
-    image: refrain:latest
+    image: ghcr.io/axel-duval/refrain:latest
     restart: unless-stopped
     ports:
-      - "${PORT:-4343}:${PORT:-4343}"
+      - "${PORT:-4343}:4343"
     environment:
-      # The port is read from the environment (or .env) and used both inside and outside the container.
-      PORT: "${PORT:-4343}"
       # Required: the address Refrain is reached at, and its OpenID Connect provider (see README).
       PUBLIC_URL: "${PUBLIC_URL:?set PUBLIC_URL in .env}"
       OIDC_ISSUER: "${OIDC_ISSUER:?set OIDC_ISSUER in .env}"
