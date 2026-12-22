@@ -42,7 +42,7 @@ pnpm run test:e2e
 - **Style**: oxfmt formats the code (`pnpm run format`) and oxlint checks it. Disable a rule on a line only with a reason next to it.
 - **Tests**: add a few focused tests for the behavior you introduce or fix. Never reach the real network.
 - **Songs**: tests, documentation and screenshots only use made-up or public domain songs, never copyrighted lyrics.
-- **Commits**: a short imperative message describing the change. One pull request, one topic.
+- **Commits**: a [gitmoji](https://gitmoji.dev) code, then a short message describing the change, e.g. `:bug: chords no longer overlap`. One pull request, one topic.
 
 ## Support a new site
 
