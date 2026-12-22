@@ -1,6 +1,6 @@
 {
   "name": "refrain",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Self-hosted guitar songbook: save lyrics and chords from a link, play them offline",
   "license": "MIT",
   "author": "Axel Duval",
