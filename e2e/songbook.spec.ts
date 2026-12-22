@@ -78,6 +78,38 @@ test("puts each chord above its syllable", async ({ page }) => {
   expect(next.x - (start.x + start.width)).toBeLessThan(1)
 })
 
+test("never lets chords run into each other, even over narrow letters or spaces", async ({ page }) => {
+  await addByHand(
+    page,
+    "Étroite",
+    ["No, [Bm]II[A]III[E]III... (encore)", "[Bm]    [A]   [E]     (encore)", "[F#m7b5]i l i [A]oh", "[C]Il [Bbmaj7]y a [Bm]l'île"].join(
+      "\n"
+    )
+  )
+  const chords = await page
+    .getByTestId("song")
+    .locator("p")
+    .evaluateAll((lines) =>
+      lines.map((line) =>
+        [...line.querySelectorAll("span.text-brand")]
+          .filter((chord) => chord.textContent.trim() !== "")
+          .map((chord) => {
+            // The text itself: its box may be narrower than what it shows.
+            const range = document.createRange()
+            range.selectNodeContents(chord)
+            const { left, right, top } = range.getBoundingClientRect()
+            return { name: chord.textContent, left, right, top }
+          })
+      )
+    )
+  expect(chords.map((line) => line.length)).toEqual([3, 3, 2, 3])
+  for (const line of chords)
+    for (const [index, chord] of line.slice(1).entries()) {
+      const previous = line[index]!
+      if (previous.top === chord.top) expect(chord.left - previous.right, `${previous.name} ${chord.name}`).toBeGreaterThan(2)
+    }
+})
+
 test("opens every song without a connection, even never opened before", async ({ context, page }) => {
   await addByHand(page, "Jamais ouverte ailleurs", "[C]La la la")
   await addByHand(page, "Deuxième", "[Em]Na na na")

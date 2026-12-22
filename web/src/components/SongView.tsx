@@ -8,10 +8,15 @@ import { cx } from "../ui/index.ts"
 const NBSP = "\u00a0"
 
 interface Part extends Segment {
-  // The next chord comes too soon: this one needs its own width. Otherwise it may hang over the words that follow, so that
-  // a long chord on a short syllable leaves no hole in the lyrics.
-  readonly tight: boolean
+  // Keeps the width of its chord free. Otherwise the chord may hang over the words that follow, so that a long chord on a
+  // short word leaves no hole in the lyrics.
+  readonly roomy: boolean
 }
+
+// A low estimate of the width of a text, in em: better a small hole in the lyrics than two chords on top of each other.
+const narrowestWidth = (text: string): number =>
+  [...text].reduce((width, letter) => width + (/[\s.,;:!|'’iIjltfr()-]/.test(letter) ? 0.22 : 0.45), 0)
+const widestChord = (chord: string): number => chord.length * 0.75 + 0.35
 
 // The text cut into words, each made of the pieces its chords fall on: a line only wraps between words, and a chord never
 // leaves its syllable.
@@ -20,8 +25,10 @@ const toWords = (segments: ReadonlyArray<Segment>): ReadonlyArray<ReadonlyArray<
   let open = false
   for (const { chord, text } of segments) {
     const pieces = text.match(/\S+\s*|\s+/g) ?? [""]
+    // Alone before the next chord, a piece is as wide as its chord needs. With more words after it, they may be room enough.
+    const roomy = chord !== null && (pieces.length === 1 || narrowestWidth(text) < widestChord(chord))
     pieces.forEach((piece, index) => {
-      const part = { chord: index === 0 ? chord : null, text: piece, tight: chord !== null && text.length < chord.length + 2 }
+      const part = { chord: index === 0 ? chord : null, text: piece, roomy }
       if (open) words.at(-1)!.push(part)
       else words.push([part])
       open = !/\s$/.test(piece)
@@ -37,9 +44,9 @@ function Lyrics({ rename, segments }: { readonly segments: ReadonlyArray<Segment
     <p className="m-0 mt-[0.15em]">
       {toWords(segments).map((parts, word) => (
         <span key={word} className="inline-block max-w-full align-bottom whitespace-nowrap">
-          {parts.map(({ chord, text, tight }, part) => (
+          {parts.map(({ chord, text, roomy }, part) => (
             <span key={part} className="inline-block align-bottom">
-              <span className={cx("block text-[0.92em] leading-[1.25] font-black text-brand", tight ? "pr-[0.35em]" : "w-0")}>
+              <span className={cx("block text-[0.92em] leading-[1.25] font-black text-brand", roomy ? "pr-[0.35em]" : "w-0")}>
                 {chord === null ? NBSP : rename(chord)}
               </span>
               <span className="block leading-[1.35] whitespace-pre">{text === "" ? NBSP : text}</span>
