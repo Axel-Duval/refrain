@@ -24,7 +24,7 @@ export const en: { readonly [K in keyof typeof fr]: (typeof fr)[K] extends strin
   "common.notFound": "This page does not exist.",
   "nav.home": "Refrain, home",
   "nav.songs": "Songs",
-  "nav.add": "Add",
+  "nav.add": "New song",
   "nav.settings": "Settings",
 
   "auth.intro": "Your lyrics and chords, even without a connection.",

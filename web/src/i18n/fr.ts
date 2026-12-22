@@ -24,7 +24,7 @@ export const fr = {
   "common.notFound": "Cette page n'existe pas.",
   "nav.home": "Refrain, accueil",
   "nav.songs": "Chansons",
-  "nav.add": "Ajouter",
+  "nav.add": "Nouvelle chanson",
   "nav.settings": "Réglages",
 
   "auth.intro": "Tes paroles et accords, même sans réseau.",
