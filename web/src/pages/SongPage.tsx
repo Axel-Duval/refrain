@@ -66,7 +66,7 @@ function Player({ song }: { readonly song: Song }) {
           </ButtonLink>
         )}
       </header>
-      <SongView content={song.content} semitones={semitones} size={size} />
+      <SongView content={song.content} capo={song.capo} tuning={song.tuning} semitones={semitones} size={size} />
       <div
         role="toolbar"
         aria-label={t("song.toolbar")}

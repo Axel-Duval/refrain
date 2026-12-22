@@ -10,7 +10,8 @@ export const useModalDialog = (): RefObject<HTMLDialogElement | null> => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialog.current?.showModal()
     dialog.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus()
-    return () => opener?.focus()
+    // Without scrolling: the page may have moved on its own behind the dialog.
+    return () => opener?.focus({ preventScroll: true })
   }, [])
   return dialog
 }

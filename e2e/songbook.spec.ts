@@ -263,3 +263,45 @@ test("filters the songs by capo, along with the search", async ({ page }) => {
   await expect(songs).toHaveText([/Vague/, /Vent/, /Haute/, /Libre/])
   await noSidewaysScroll(page)
 })
+
+test("shows how to play a chord, transposed or not, without a connection", async ({ context, page }) => {
+  // The G hangs over the next word, which must not swallow the tap.
+  await addByHand(
+    page,
+    "Doigtés",
+    "[Am]Le vent se l[F#m7b5]ève en[G]fin\nN.C. [C7add4no5]la\n  [Am]       [D/F#]\ne|--0--|--2--|\nB|--1--|--3--|"
+  )
+  await appStored(page)
+  await context.setOffline(true)
+  const song = page.getByTestId("song")
+  const dialog = page.getByRole("dialog")
+  const usual = dialog.getByRole("img").first()
+
+  await song.getByRole("button", { name: "Am", exact: true }).first().click()
+  await expect(dialog.getByRole("heading")).toHaveText("Am")
+  await expect(usual).toHaveAccessibleName(/x 0 2 2 1 0$/)
+  await dialog.getByRole("button", { name: "Fermer" }).click()
+  await expect(dialog).toHaveCount(0)
+
+  await song.getByRole("button", { name: "F#m7b5" }).click()
+  await expect(dialog.getByRole("heading")).toHaveText("F#m7b5")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+
+  // Above a tablature.
+  await song.getByRole("button", { name: "D/F#" }).click()
+  await expect(usual).toHaveAccessibleName(/2 0 0 2 3 2$/)
+  await page.mouse.click(5, 5)
+  await expect(dialog).toHaveCount(0)
+
+  await song.getByRole("button", { name: "C7add4no5" }).click()
+  await expect(dialog).toContainText("Pas de position connue")
+  await dialog.getByRole("button", { name: "Fermer" }).click()
+
+  for (const step of [1, 2]) {
+    await page.getByRole("button", { name: "Monter d'un demi-ton" }).click()
+    await expect(page.getByText(`+${step}`)).toBeVisible()
+  }
+  await song.getByRole("button", { name: "Bm", exact: true }).first().click()
+  await expect(usual).toHaveAccessibleName(/x 2 4 4 3 2$/)
+})

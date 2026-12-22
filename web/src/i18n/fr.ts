@@ -66,6 +66,13 @@ export const fr = {
   "song.speed.down": "Défiler moins vite",
   "song.speed.up": "Défiler plus vite",
   "song.play": "Lancer le défilement",
+  "chord.frets": "Cases, du Mi grave au Mi aigu : {frets}",
+  "chord.others": "Autres positions",
+  "chord.unknown": "Pas de position connue pour cet accord.",
+  "chord.withoutBass": "Position sans la basse {bass}.",
+  "chord.capo": "Cases comptées depuis le capo ({fret}).",
+  "chord.tuning": "Position pour l'accordage standard.",
+  "chord.close": "Fermer",
   "song.pause": "Arrêter le défilement",
 
   "import.title": "Ajouter une chanson",

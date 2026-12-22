@@ -134,7 +134,7 @@ export function SongForm({
         </>
       ) : (
         <div className="sticker mb-4 rounded-card px-4 py-3">
-          <SongView content={song.content} size={16} />
+          <SongView content={song.content} capo={song.capo} tuning={song.tuning} size={16} />
         </div>
       )}
       {error !== null && <ErrorText role="alert">{error}</ErrorText>}

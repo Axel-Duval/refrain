@@ -19,6 +19,22 @@ const pitchOf = (note: string): number => {
 
 export const isChord = (name: string): boolean => CHORD.test(name) || NO_CHORD.test(name)
 
+export interface ChordName {
+  // Semitones above C.
+  readonly root: number
+  // As written after the root: "m7", "sus4"...
+  readonly quality: string
+  readonly bass: number | null
+}
+
+// The parts of a chord name, or null for "N.C." and anything that is not a chord.
+export const readChord = (name: string): ChordName | null => {
+  const match = CHORD.exec(name)
+  if (match === null) return null
+  const [, root = "", quality = "", bass] = match
+  return { root: pitchOf(root), quality, bass: bass === undefined ? null : pitchOf(bass) }
+}
+
 export type Transpose = (chord: string) => string
 
 // How to rename the chords of a song moved by `semitones`. Its first chord stands for the key, which decides between

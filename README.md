@@ -29,6 +29,7 @@ The interface is available in **French** and **English**.
 - **Import from a link**: paste the address of a song from [Ultimate Guitar](https://www.ultimate-guitar.com) or [La Boîte à chansons](https://www.boiteachansons.net), or share it from the installed Android app. You review the song before it is saved.
 - **Offline**: the whole songbook is copied to the device, including songs you never opened. It stays readable when the session expires.
 - **Made for playing**: each chord sits above its syllable and lines wrap to the screen. Transposition, text size, automatic scrolling at your speed, and the screen stays on.
+- **Chord diagrams**: tap a chord to see how to play it, with its other shapes.
 - **Editing**: fix a chord or a word, or type a song in. Pasted text with the chords above the lyrics is converted.
 - **Search** by title, artist or lyrics, and filter by capo position.
 - **Accounts**: one private songbook per person.
@@ -193,5 +194,6 @@ Lyrics and transcriptions belong to their authors: keep your songbook for person
 
 [MIT](LICENSE).
 
+- Chord shapes: [chords-db](https://github.com/tombatossals/chords-db) by David Rubert (MIT), checked and completed by `scripts/chord-shapes.ts`.
 - Interface icons: [Memory Icons](https://pictogrammers.com/library/memory/) by Pictogrammers.
 - Fonts (SIL Open Font License): [Nunito](https://fonts.google.com/specimen/Nunito) and [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans).

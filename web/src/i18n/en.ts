@@ -66,6 +66,13 @@ export const en: { readonly [K in keyof typeof fr]: (typeof fr)[K] extends strin
   "song.speed.down": "Scroll slower",
   "song.speed.up": "Scroll faster",
   "song.play": "Start scrolling",
+  "chord.frets": "Frets, from low E to high E: {frets}",
+  "chord.others": "Other shapes",
+  "chord.unknown": "No known shape for this chord.",
+  "chord.withoutBass": "Shape without the {bass} bass.",
+  "chord.capo": "Frets counted from the capo ({fret}).",
+  "chord.tuning": "Shape for the standard tuning.",
+  "chord.close": "Close",
   "song.pause": "Stop scrolling",
 
   "import.title": "Add a song",
