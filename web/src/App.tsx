@@ -1,3 +1,4 @@
+import { useI18n } from "./i18n/index.ts"
 import { useEffect, useLayoutEffect } from "react"
 import { createBrowserRouter, Outlet, RouterProvider, useLocation, useMatch, useNavigationType, useRouteError } from "react-router-dom"
 import { AuthCard, AuthTitle } from "./components/AuthCard.tsx"
@@ -27,17 +28,18 @@ function ScrollToTop() {
 
 function Shell() {
   const state = useLibraryState()
+  const { t } = useI18n()
   switch (state.status) {
     case "loading":
       return null
     case "unreachable":
       return (
         <AuthCard>
-          <AuthTitle>Serveur injoignable</AuthTitle>
-          <p className="text-center">Aucune chanson n'est encore enregistrée sur cet appareil. Vérifie ta connexion.</p>
+          <AuthTitle>{t("common.unreachable.title")}</AuthTitle>
+          <p className="text-center">{t("common.unreachable.body")}</p>
           <Actions className="justify-center">
             <Button variant="primary" onClick={() => void library.reload()}>
-              Réessayer
+              {t("common.retry")}
             </Button>
           </Actions>
         </AuthCard>
@@ -52,6 +54,7 @@ function Shell() {
 function Pages({ expired }: { readonly expired: boolean }) {
   const online = useOnline()
   const update = useUpdate()
+  const { t } = useI18n()
   const { pathname } = useLocation()
   // A song takes the whole screen: it has its own way back, and nothing to do with the connection.
   const playing = useMatch("/songs/:id") !== null && pathname !== "/songs/new"
@@ -69,40 +72,40 @@ function Pages({ expired }: { readonly expired: boolean }) {
       {!playing && (
         <>
           <TopBar>
-            <BrandLink to="/" end aria-label="Refrain, accueil">
+            <BrandLink to="/" end aria-label={t("nav.home")}>
               <Brand />
             </BrandLink>
             <TopBarNav>
               <TopBarLink to="/" end>
                 <Icon name="notebook" />
-                <span className="narrow:sr-only">Chansons</span>
+                <span className="narrow:sr-only">{t("nav.songs")}</span>
               </TopBarLink>
               {online && (
                 <TopBarLink to="/songs/new">
                   <Icon name="plus" />
-                  <span className="narrow:sr-only">Ajouter</span>
+                  <span className="narrow:sr-only">{t("nav.add")}</span>
                 </TopBarLink>
               )}
               <TopBarLink to="/settings">
                 <Icon name="toolbox" />
-                <span className="narrow:sr-only">Réglages</span>
+                <span className="narrow:sr-only">{t("nav.settings")}</span>
               </TopBarLink>
             </TopBarNav>
           </TopBar>
-          {!online && <Banner role="status">Hors ligne : toutes tes chansons restent lisibles.</Banner>}
+          {!online && <Banner role="status">{t("common.offline")}</Banner>}
           {online && expired && (
             <Banner role="status">
-              Session expirée : tes chansons restent lisibles.{" "}
+              {t("common.expired")}{" "}
               <Button size="sm" variant="primary" onClick={signIn}>
-                Se reconnecter
+                {t("common.expired.signIn")}
               </Button>
             </Banner>
           )}
           {update.ready && (
             <Banner role="status">
-              Une nouvelle version est disponible.{" "}
+              {t("common.update")}{" "}
               <Button size="sm" variant="primary" onClick={update.apply}>
-                Mettre à jour
+                {t("common.update.apply")}
               </Button>
             </Banner>
           )}
@@ -115,20 +118,26 @@ function Pages({ expired }: { readonly expired: boolean }) {
   )
 }
 
+function NotFound() {
+  const { t } = useI18n()
+  return <Empty as="p">{t("common.notFound")}</Empty>
+}
+
 // Replaces the page when rendering throws, instead of leaving it blank. Home is a full page load: the app starts over.
 function Crash() {
   const error = useRouteError()
+  const { t } = useI18n()
   useEffect(() => console.error(error), [error])
   return (
     <AuthCard>
-      <AuthTitle>Fausse note</AuthTitle>
-      <p className="text-center">Une erreur inattendue a interrompu la page. Recharger suffit généralement.</p>
+      <AuthTitle>{t("common.crash.title")}</AuthTitle>
+      <p className="text-center">{t("common.crash.body")}</p>
       <Actions className="justify-center">
         <Button variant="primary" onClick={() => window.location.reload()}>
-          Recharger
+          {t("common.crash.reload")}
         </Button>
         <a className={buttonClass()} href="/">
-          Accueil
+          {t("common.crash.home")}
         </a>
       </Actions>
     </AuthCard>
@@ -154,7 +163,7 @@ const router = createBrowserRouter([
           { path: "/songs/:id", element: <SongPage /> },
           { path: "/songs/:id/edit", element: <EditSongPage /> },
           { path: "/settings", element: <SettingsPage /> },
-          { path: "*", element: <Empty as="p">Cette page n'existe pas.</Empty> }
+          { path: "*", element: <NotFound /> }
         ]
       }
     ]

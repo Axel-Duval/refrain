@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/index.ts"
 import type { SongInput } from "@shared/songs.ts"
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
@@ -15,6 +16,7 @@ const sharedUrl = (params: URLSearchParams): string =>
 
 export function NewSongPage() {
   const { songs } = useSnapshot()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [song, setSong] = useState<SongInput | null>(null)
@@ -24,15 +26,15 @@ export function NewSongPage() {
   const existing = song.sourceUrl === "" ? undefined : songs.find((other) => other.sourceUrl === song.sourceUrl)
   return (
     <SongForm
-      heading={song === BLANK ? "Nouvelle chanson" : "Vérifier et enregistrer"}
+      heading={song === BLANK ? t("form.new") : t("form.review")}
       initial={song}
       unsaved={song !== BLANK && existing === undefined}
       notice={
         existing !== undefined && (
           <Notice role="status">
-            Déjà dans ton carnet :{" "}
+            {t("form.existing")}{" "}
             <Link to={`/songs/${existing.id}`} className="text-brand">
-              ouvrir {existing.title}
+              {t("form.existing.open", { title: existing.title })}
             </Link>
           </Notice>
         )

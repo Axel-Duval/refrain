@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/index.ts"
 import type { SongInput } from "@shared/songs.ts"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { FormEvent } from "react"
@@ -16,6 +17,7 @@ export function ImportPanel({
   readonly onManual: () => void
 }) {
   const [url, setUrl] = useState(sharedUrl)
+  const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -42,7 +44,7 @@ export function ImportPanel({
 
   return (
     <>
-      <H1>Ajouter une chanson</H1>
+      <H1>{t("import.title")}</H1>
       <Panel
         as="form"
         onSubmit={(event: FormEvent) => {
@@ -51,7 +53,7 @@ export function ImportPanel({
         }}
       >
         <Field>
-          Lien de la chanson
+          {t("import.link")}
           <Input
             type="url"
             inputMode="url"
@@ -61,14 +63,14 @@ export function ImportPanel({
             onChange={(event) => setUrl(event.target.value)}
           />
         </Field>
-        <Hint className="mt-0">Site pris en charge : Ultimate Guitar.</Hint>
+        <Hint className="mt-0">{t("import.sites")}</Hint>
         {error !== null && <ErrorText role="alert">{error}</ErrorText>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="primary" disabled={busy}>
-            {busy ? "Import en cours…" : "Importer"}
+            {busy ? t("import.busy") : t("import.submit")}
           </Button>
           <Button onClick={onManual} disabled={busy}>
-            Saisir à la main
+            {t("import.manual")}
           </Button>
         </div>
       </Panel>

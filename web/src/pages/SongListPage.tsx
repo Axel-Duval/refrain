@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/index.ts"
 import { searchSongs, sortSongs, SORTS } from "@shared/search.ts"
 import type { Sort } from "@shared/search.ts"
 import { useEffect, useMemo, useState } from "react"
@@ -7,10 +8,9 @@ import { useSnapshot } from "../lib/library.ts"
 import { useStored } from "../lib/useStored.ts"
 import { ButtonLink, ChipGroup, ChoiceChip, Empty, Input } from "../ui/index.ts"
 
-const SORT_LABELS: Record<Sort, string> = { title: "Titre", artist: "Artiste", recent: "Récentes" }
-
 export function SongListPage() {
   const { songs } = useSnapshot()
+  const { t } = useI18n()
   const [params, setParams] = useSearchParams()
   // Typed in local state, mirrored in the address so that going back restores the search.
   const [query, setQuery] = useState(params.get("q") ?? "")
@@ -25,10 +25,10 @@ export function SongListPage() {
     return (
       <Empty>
         <Icon name="notebook" className="size-[88px] text-line" />
-        <p className="m-0">Ton carnet est vide.</p>
+        <p className="m-0">{t("list.empty")}</p>
         <ButtonLink to="/songs/new" variant="primary">
           <Icon name="plus" />
-          Ajouter une chanson
+          {t("list.empty.add")}
         </ButtonLink>
       </Empty>
     )
@@ -40,23 +40,23 @@ export function SongListPage() {
         <Input
           type="search"
           className="rounded-full pl-[2.9rem]"
-          placeholder="Titre, artiste, paroles"
-          aria-label="Rechercher une chanson"
+          placeholder={t("list.search.placeholder")}
+          aria-label={t("list.search")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
-      <ChipGroup className="mb-4" aria-label="Trier par">
+      <ChipGroup className="mb-4" aria-label={t("list.sort")}>
         {SORTS.map((value) => (
           <ChoiceChip key={value} name="sort" checked={sort === value} onChange={() => setSort(value)}>
-            {SORT_LABELS[value]}
+            {t(`list.sort.${value}`)}
           </ChoiceChip>
         ))}
       </ChipGroup>
       {results.length === 0 ? (
-        <Empty as="p">Aucune chanson trouvée.</Empty>
+        <Empty as="p">{t("list.noMatch")}</Empty>
       ) : (
-        <ul className="sticker m-0 list-none overflow-hidden rounded-card p-0" aria-label="Chansons">
+        <ul className="sticker m-0 list-none overflow-hidden rounded-card p-0" aria-label={t("nav.songs")}>
           {results.map((song) => (
             <li key={song.id} className="border-0 border-t-2 border-solid border-line first:border-t-0">
               <Link
@@ -64,7 +64,7 @@ export function SongListPage() {
                 className="block px-4 py-[0.6rem] text-ink no-underline hover:bg-yellow-soft focus-visible:-outline-offset-4"
               >
                 <strong className="block truncate leading-snug font-extrabold">{song.title}</strong>
-                <span className="block truncate text-[0.9rem] leading-snug text-muted">{song.artist || "Artiste inconnu"}</span>
+                <span className="block truncate text-[0.9rem] leading-snug text-muted">{song.artist || t("common.unknownArtist")}</span>
               </Link>
             </li>
           ))}

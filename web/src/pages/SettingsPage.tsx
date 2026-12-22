@@ -1,3 +1,5 @@
+import { LanguagePicker } from "../components/LanguagePicker.tsx"
+import { useI18n } from "../i18n/index.ts"
 import { useRef, useState } from "react"
 import { Icon } from "../components/Icon.tsx"
 import { api } from "../lib/api.ts"
@@ -5,11 +7,10 @@ import { library, useSnapshot } from "../lib/library.ts"
 import { downloadFile, errorMessage, useOnline } from "../lib/util.ts"
 import { Actions, Button, ErrorText, H1, H2, Hint, Notice, Panel } from "../ui/index.ts"
 
-const count = (n: number) => `${n} chanson${n > 1 ? "s" : ""}`
-
 export function SettingsPage() {
   const { songs, user } = useSnapshot()
   const online = useOnline()
+  const { t } = useI18n()
   const file = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -39,36 +40,38 @@ export function SettingsPage() {
     try {
       backup = JSON.parse(await chosen.text())
     } catch {
-      throw new Error("Ce fichier n'est pas une sauvegarde de Refrain")
+      throw new Error(t("settings.backup.invalid"))
     }
     const { added, skipped } = await api.restoreBackup(backup)
     await library.reload()
-    return `${count(added)} ajoutée${added > 1 ? "s" : ""}${skipped > 0 ? `, ${skipped} déjà dans le carnet` : ""}.`
+    return `${t("settings.backup.added", { count: added })}${skipped > 0 ? ` ${t("settings.backup.skipped", { count: skipped })}` : ""}`
   }
 
   return (
     <>
-      <H1>Réglages</H1>
+      <H1>{t("settings.title")}</H1>
       <Panel>
-        <H2>Sauvegarde</H2>
-        <Hint className="mt-0">
-          {count(songs.length)} dans ton carnet. Le fichier exporté contient tout, et peut être importé à nouveau sans créer de doublons.
-        </Hint>
+        <H2>{t("common.language")}</H2>
+        <LanguagePicker />
+      </Panel>
+      <Panel className="mt-4">
+        <H2>{t("settings.backup")}</H2>
+        <Hint className="mt-0">{t("settings.backup.hint", { count: songs.length })}</Hint>
         <Actions className="mb-0">
           <Button disabled={busy || !online} onClick={() => void run(exportAll)}>
             <Icon name="download" />
-            Exporter
+            {t("settings.backup.export")}
           </Button>
           <Button disabled={busy || !online} onClick={() => file.current?.click()}>
             <Icon name="upload" />
-            Importer
+            {t("settings.backup.import")}
           </Button>
           <input
             ref={file}
             type="file"
             accept="application/json,.json"
             hidden
-            aria-label="Fichier de sauvegarde"
+            aria-label={t("settings.backup.file")}
             onChange={(event) => {
               const chosen = event.target.files?.[0]
               event.target.value = ""
@@ -78,10 +81,8 @@ export function SettingsPage() {
         </Actions>
       </Panel>
       <Panel className="mt-4">
-        <H2>Compte</H2>
-        <Hint className="mt-0">
-          Connecté en tant que {user.displayName}. Se déconnecter efface les chansons de cet appareil, pas du serveur.
-        </Hint>
+        <H2>{t("settings.account")}</H2>
+        <Hint className="mt-0">{t("settings.account.hint", { name: user.displayName })}</Hint>
         <Button
           disabled={busy || !online}
           onClick={() =>
@@ -92,7 +93,7 @@ export function SettingsPage() {
           }
         >
           <Icon name="logout" />
-          Se déconnecter
+          {t("settings.account.signOut")}
         </Button>
       </Panel>
       {error !== null && <ErrorText role="alert">{error}</ErrorText>}

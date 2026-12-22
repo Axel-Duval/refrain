@@ -12,8 +12,18 @@ Tu donnes le lien d'une chanson, Refrain la garde.
 - **Recherche** par titre, artiste ou paroles.
 - **Comptes** : connexion OpenID Connect, un carnet privé par personne.
 - **Sauvegarde** : export et import JSON.
+- **Langues** : français et anglais.
 
 Ajouter, modifier ou supprimer une chanson demande une connexion.
+
+## Essayer en local
+
+```sh
+pnpm install
+pnpm run local   # http://localhost:4343, avec un faux service de connexion
+```
+
+Les chansons vont dans `data/local.db`.
 
 ## Installation
 

@@ -7,12 +7,7 @@ export const SIGN_IN_DONE_PATH = "/auth/done"
 export const signInUrl = (returnTo: string): string => `/api/auth/oidc/start?returnTo=${encodeURIComponent(returnTo)}`
 
 // Why the server sent the browser back without a session: the reasons are OIDC_FAILURES in src/server/Oidc.ts.
-const SIGN_IN_ERRORS: Record<string, string> = {
-  providerUnreachable: "Le service de connexion est injoignable. Réessaie dans un instant.",
-  loginDenied: "La connexion a été annulée ou refusée.",
-  loginExpired: "La connexion a pris trop de temps ou a été lancée ailleurs. Réessaie.",
-  loginFailed: "La connexion n'a pas abouti. Réessaie."
-}
+const SIGN_IN_ERRORS = ["providerUnreachable", "loginDenied", "loginExpired", "loginFailed"] as const
 
 const ERROR_PARAM = "signInError"
 
@@ -23,7 +18,7 @@ export const readSignInError = (location: { readonly pathname: string; readonly 
   params.delete(ERROR_PARAM)
   const search = params.size === 0 ? "" : `?${params}`
   return {
-    error: raw === null ? null : (SIGN_IN_ERRORS[raw] ?? SIGN_IN_ERRORS["loginFailed"]!),
+    error: raw === null ? null : (SIGN_IN_ERRORS.find((reason) => reason === raw) ?? "loginFailed"),
     cleanPath: `${location.pathname}${search}${location.hash}`
   }
 }

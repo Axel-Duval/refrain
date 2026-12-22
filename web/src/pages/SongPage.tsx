@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/index.ts"
 import type { Song } from "@shared/songs.ts"
 import { useEffect } from "react"
 import { useParams } from "react-router-dom"
@@ -15,12 +16,13 @@ const SPEED = { min: 1, max: 20, fallback: 4 }
 
 export function SongPage() {
   const { id } = useParams()
+  const { t } = useI18n()
   const song = useSnapshot().songs.find((candidate) => candidate.id === id)
   if (song === undefined)
     return (
       <Empty>
-        <p className="m-0">Cette chanson n'est pas dans ton carnet.</p>
-        <ButtonLink to="/">Retour aux chansons</ButtonLink>
+        <p className="m-0">{t("song.missing")}</p>
+        <ButtonLink to="/">{t("song.back")}</ButtonLink>
       </Empty>
     )
   return <Player key={song.id} song={song} />
@@ -28,6 +30,7 @@ export function SongPage() {
 
 function Player({ song }: { readonly song: Song }) {
   const online = useOnline()
+  const { t } = useI18n()
   const [size, setSize] = useStored("size", integer(SIZE))
   const [semitones, setSemitones] = useStored(`semitones:${song.id}`, integer(SEMITONES))
   const [speed, setSpeed] = useStored(`speed:${song.id}`, integer(SPEED))
@@ -41,21 +44,24 @@ function Player({ song }: { readonly song: Song }) {
     }
   }, [song.title])
 
-  const facts = [song.capo > 0 ? `Capo ${song.capo}` : "", song.tuning === "" ? "" : `Accordage ${song.tuning}`].filter(Boolean)
+  const facts = [
+    song.capo > 0 ? t("song.capo", { fret: song.capo }) : "",
+    song.tuning === "" ? "" : t("song.tuning", { tuning: song.tuning })
+  ].filter(Boolean)
 
   return (
     <article className="pb-24">
       <header className="mb-4 flex items-start gap-3">
-        <ButtonLink to="/" size="icon" aria-label="Retour aux chansons" className="flex-none">
+        <ButtonLink to="/" size="icon" aria-label={t("song.back")} className="flex-none">
           <Icon name="arrow-left" />
         </ButtonLink>
         <div className="min-w-0 flex-1">
           <H1 className="m-0 text-[1.5rem] [overflow-wrap:anywhere] narrow:text-[1.3rem]">{song.title}</H1>
-          <Hint className="m-0 text-[0.95rem]">{song.artist || "Artiste inconnu"}</Hint>
+          <Hint className="m-0 text-[0.95rem]">{song.artist || t("common.unknownArtist")}</Hint>
           {facts.length > 0 && <p className="m-0 mt-1 text-[0.95rem] font-extrabold">{facts.join(", ")}</p>}
         </div>
         {online && (
-          <ButtonLink to={`/songs/${song.id}/edit`} size="icon" aria-label="Modifier" className="flex-none">
+          <ButtonLink to={`/songs/${song.id}/edit`} size="icon" aria-label={t("common.edit")} className="flex-none">
             <Icon name="pencil" />
           </ButtonLink>
         )}
@@ -63,7 +69,7 @@ function Player({ song }: { readonly song: Song }) {
       <SongView content={song.content} semitones={semitones} size={size} />
       <div
         role="toolbar"
-        aria-label="Lecture"
+        aria-label={t("song.toolbar")}
         className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-center gap-3 border-0 border-t-[3px] border-solid border-line bg-bg px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] narrow:justify-between"
       >
         {playing ? (
@@ -72,9 +78,9 @@ function Player({ song }: { readonly song: Song }) {
             max={SPEED.max}
             value={speed}
             onChange={setSpeed}
-            label={`Vitesse ${speed}`}
-            decreaseLabel="Défiler moins vite"
-            increaseLabel="Défiler plus vite"
+            label={t("song.speed", { speed })}
+            decreaseLabel={t("song.speed.down")}
+            increaseLabel={t("song.speed.up")}
           />
         ) : (
           <>
@@ -85,12 +91,12 @@ function Player({ song }: { readonly song: Song }) {
               onChange={setSemitones}
               label={
                 <>
-                  <span className="block text-[0.7rem] text-muted">Ton</span>
+                  <span className="block text-[0.7rem] text-muted">{t("song.key")}</span>
                   {semitones > 0 ? `+${semitones}` : semitones}
                 </>
               }
-              decreaseLabel="Baisser d'un demi-ton"
-              increaseLabel="Monter d'un demi-ton"
+              decreaseLabel={t("song.key.down")}
+              increaseLabel={t("song.key.up")}
             />
             <Stepper
               min={SIZE.min}
@@ -99,22 +105,16 @@ function Player({ song }: { readonly song: Song }) {
               onChange={setSize}
               label={
                 <>
-                  <span className="block text-[0.7rem] text-muted">Taille</span>
+                  <span className="block text-[0.7rem] text-muted">{t("song.size")}</span>
                   {size}
                 </>
               }
-              decreaseLabel="Réduire le texte"
-              increaseLabel="Agrandir le texte"
+              decreaseLabel={t("song.size.down")}
+              increaseLabel={t("song.size.up")}
             />
           </>
         )}
-        <Button
-          variant="primary"
-          size="icon"
-          className="w-14"
-          aria-label={playing ? "Arrêter le défilement" : "Lancer le défilement"}
-          onClick={toggle}
-        >
+        <Button variant="primary" size="icon" className="w-14" aria-label={playing ? t("song.pause") : t("song.play")} onClick={toggle}>
           <Icon name={playing ? "pause" : "play"} />
         </Button>
       </div>

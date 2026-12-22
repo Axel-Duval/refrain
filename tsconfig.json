@@ -16,5 +16,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "e2e/server.ts", "playwright.config.ts"]
+  "include": ["src", "e2e/server.ts", "scripts/local.ts", "playwright.config.ts"]
 }

@@ -1,28 +1,30 @@
 import { Schema } from "effect"
 
-// Every error the server reports to users: the code is its stable identity, the message is what the app shows.
+// Every error the server reports to users: the code is its stable identity, which the app translates
+// (web/src/i18n). The message is for logs and other clients.
 const ERROR_MESSAGES = {
-  sessionExpired: "Session expirée, reconnecte-toi",
-  songNotFound: "Chanson introuvable",
-  invalidLink: "Ce lien n'est pas valide",
-  siteNotSupported: "Ce site n'est pas pris en charge. Tu peux coller le texte de la chanson à la main.",
-  siteUnreachable: "Impossible de joindre ce site",
-  siteTimeout: "Le site met trop de temps à répondre",
-  siteError: "Le site a répondu avec une erreur",
-  tooManyRedirects: "Ce lien redirige trop de fois",
-  pageTooLarge: "Cette page est trop volumineuse",
-  noSongFound: "Aucune chanson lisible sur cette page. Les versions Pro et Official ne peuvent pas être importées."
+  sessionExpired: "Session expired, sign in again",
+  songNotFound: "Song not found",
+  invalidLink: "This link is not valid",
+  siteNotSupported: "This site is not supported. You can paste the text of the song by hand.",
+  siteUnreachable: "This site could not be reached",
+  siteTimeout: "The site is taking too long to respond",
+  siteError: "The site responded with an error",
+  tooManyRedirects: "This link redirects too many times",
+  pageTooLarge: "This page is too large",
+  noSongFound: "No readable song on this page. Pro and Official versions cannot be imported."
 } as const
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES
 export const ErrorCode = Schema.Literals(Object.keys(ERROR_MESSAGES) as Array<ErrorCode>)
 
-const ErrorFields = { code: ErrorCode, message: Schema.String }
+const ErrorFields = { code: ErrorCode, message: Schema.String, detail: Schema.optional(Schema.String) }
 
 // `detail` is a technical complement, such as an HTTP status.
 export const errorFields = (code: ErrorCode, detail?: string) => ({
   code,
-  message: detail === undefined ? ERROR_MESSAGES[code] : `${ERROR_MESSAGES[code]} (${detail})`
+  message: detail === undefined ? ERROR_MESSAGES[code] : `${ERROR_MESSAGES[code]} (${detail})`,
+  ...(detail === undefined ? {} : { detail })
 })
 
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()("Unauthorized", ErrorFields, { httpApiStatus: 401 }) {}

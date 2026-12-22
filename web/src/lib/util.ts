@@ -1,3 +1,4 @@
+import { translate } from "../i18n/index.ts"
 import { useEffect, useState } from "react"
 
 export const useOnline = (): boolean => {
@@ -45,7 +46,7 @@ export const useWakeLock = (): void => {
   }, [])
 }
 
-export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : "Erreur inattendue")
+export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : translate("errors.unexpected"))
 
 export const downloadFile = (filename: string, content: BlobPart, type: string): void => {
   const url = URL.createObjectURL(new Blob([content], { type }))

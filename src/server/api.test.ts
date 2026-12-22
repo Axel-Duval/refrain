@@ -146,7 +146,7 @@ describe("import from a link", () => {
 
   it("explains what went wrong", async () => {
     site = () => new Response("no", { status: 403 })
-    expect((await importUrl(SONG_URL)).json).toMatchObject({ code: "siteError", message: "Le site a répondu avec une erreur (403)" })
+    expect((await importUrl(SONG_URL)).json).toMatchObject({ code: "siteError", detail: "403" })
     site = () => new Response("<html>rien</html>")
     expect((await importUrl(SONG_URL)).json.code).toBe("noSongFound")
     site = () => new Response(ultimateGuitarPage({ content: "" }))

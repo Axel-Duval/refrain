@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/index.ts"
 import { convertPastedText } from "@shared/songText.ts"
 import type { SongInput } from "@shared/songs.ts"
 import { useState } from "react"
@@ -8,7 +9,7 @@ import { Actions, Button, ChipGroup, ChoiceChip, ErrorText, Field, H1, Hint, Inp
 import { ConfirmDialog } from "./ConfirmDialog.tsx"
 import { SongView } from "./SongView.tsx"
 
-const VIEWS = { preview: "Aperçu", text: "Texte" }
+const VIEWS = { preview: "form.view.preview", text: "form.view.text" } as const
 
 // Edits a song. `onSave` leaves the page once the song is saved; until then, leaving asks first when something would be lost.
 export function SongForm({
@@ -30,6 +31,7 @@ export function SongForm({
   readonly onCancel: () => void
 }) {
   const [song, setSong] = useState<SongInput>(initial)
+  const { t } = useI18n()
   const [view, setView] = useState<keyof typeof VIEWS>(initial.content === "" ? "text" : "preview")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -44,7 +46,7 @@ export function SongForm({
   const save = async () => {
     if (song.content.trim() === "") {
       setView("text")
-      setError("Il manque le texte de la chanson.")
+      setError(t("form.text.missing"))
       return
     }
     setBusy(true)
@@ -78,55 +80,57 @@ export function SongForm({
       {notice}
       <div className="grid grid-cols-2 gap-x-4 narrow:grid-cols-1">
         <Field>
-          Titre
+          {t("form.title")}
           <Input required maxLength={200} value={song.title} onChange={(event) => set({ title: event.target.value })} />
         </Field>
         <Field>
-          Artiste
+          {t("form.artist")}
           <Input maxLength={200} value={song.artist} onChange={(event) => set({ artist: event.target.value })} />
         </Field>
         <Field>
-          Accordage
-          <Input maxLength={60} placeholder="Standard" value={song.tuning} onChange={(event) => set({ tuning: event.target.value })} />
+          {t("form.tuning")}
+          <Input
+            maxLength={60}
+            placeholder={t("form.tuning.standard")}
+            value={song.tuning}
+            onChange={(event) => set({ tuning: event.target.value })}
+          />
         </Field>
-        <div className="mb-[0.8rem] flex flex-col gap-1 text-[0.92rem] font-extrabold" role="group" aria-label="Capo">
-          Capo
+        <div className="mb-[0.8rem] flex flex-col gap-1 text-[0.92rem] font-extrabold" role="group" aria-label={t("form.capo")}>
+          {t("form.capo")}
           <Stepper
             min={0}
             max={12}
             value={song.capo}
             onChange={(capo) => set({ capo })}
-            label={song.capo === 0 ? "Sans" : song.capo}
-            decreaseLabel="Descendre le capo"
-            increaseLabel="Monter le capo"
+            label={song.capo === 0 ? t("form.capo.none") : song.capo}
+            decreaseLabel={t("form.capo.down")}
+            increaseLabel={t("form.capo.up")}
           />
         </div>
       </div>
-      <ChipGroup className="mb-3" aria-label="Affichage de la chanson">
+      <ChipGroup className="mb-3" aria-label={t("form.view")}>
         {(Object.keys(VIEWS) as Array<keyof typeof VIEWS>).map((value) => (
           <ChoiceChip key={value} name="view" checked={view === value} onChange={() => setView(value)}>
-            {VIEWS[value]}
+            {t(VIEWS[value])}
           </ChoiceChip>
         ))}
       </ChipGroup>
       {view === "text" ? (
         <>
           <Textarea
-            aria-label="Texte de la chanson"
+            aria-label={t("form.text")}
             aria-describedby="format"
             className="min-h-[50vh] font-mono text-[0.9rem] leading-normal"
             maxLength={100_000}
             spellCheck={false}
             autoCapitalize="off"
-            placeholder={"[Couplet 1]\n[Am]Les accords entre crochets, [G]juste avant la syllabe"}
+            placeholder={t("form.text.placeholder")}
             value={song.content}
             onChange={(event) => set({ content: event.target.value })}
             onPaste={onPaste}
           />
-          <Hint id="format">
-            Accords entre crochets, titres de partie aussi : [Refrain]. Si tu colles un texte avec les accords au-dessus des paroles, il est
-            converti.
-          </Hint>
+          <Hint id="format">{t("form.text.hint")}</Hint>
         </>
       ) : (
         <div className="sticker mb-4 rounded-card px-4 py-3">
@@ -136,18 +140,18 @@ export function SongForm({
       {error !== null && <ErrorText role="alert">{error}</ErrorText>}
       <Actions className="mt-4">
         <Button type="submit" variant="primary" disabled={busy}>
-          {busy ? "Enregistrement…" : "Enregistrer"}
+          {busy ? t("common.saving") : t("common.save")}
         </Button>
         <Button onClick={onCancel} disabled={busy}>
-          Annuler
+          {t("common.cancel")}
         </Button>
         {actions}
       </Actions>
       {blocker.state === "blocked" && (
         <ConfirmDialog
-          title="Quitter sans enregistrer ?"
-          confirmLabel="Quitter"
-          cancelLabel="Rester"
+          title={t("form.leave")}
+          confirmLabel={t("form.leave.confirm")}
+          cancelLabel={t("form.leave.cancel")}
           danger
           onConfirm={() => blocker.proceed()}
           onCancel={() => blocker.reset()}
