@@ -222,3 +222,41 @@ test("switches language, and remembers it", async ({ page }) => {
   await page.getByText("Français", { exact: true }).click()
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible()
 })
+
+test("filters the songs by capo, along with the search", async ({ page }) => {
+  const add = (title: string, capo: number) =>
+    page.evaluate(
+      (song) => fetch("/api/songs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(song) }),
+      { title, capo, artist: "", content: "[C]La", tuning: "", sourceUrl: "" }
+    )
+  const filter = page.getByRole("group", { name: "Filtrer par capo" })
+  const songs = page.getByRole("list", { name: "Chansons" }).getByRole("listitem")
+
+  await add("Libre", 0)
+  await page.reload()
+  await expect(songs).toHaveCount(1)
+  await expect(filter).toHaveCount(0)
+
+  await add("Haute", 10)
+  await add("Vent", 2)
+  await add("Vague", 2)
+  await page.reload()
+  await expect(filter.getByRole("radio")).toHaveCount(4)
+  await filter.getByText("Sans", { exact: true }).click()
+  await expect(songs).toHaveText([/Libre/])
+  await filter.getByText("2", { exact: true }).click()
+  await expect(songs).toHaveText([/Vague/, /Vent/])
+  await page.getByRole("searchbox").fill("vent")
+  await expect(songs).toHaveText([/Vent/])
+
+  // Back from a song, the filter is still there.
+  await songs.getByRole("link").click()
+  await expect(page.getByText("Capo 2")).toBeVisible()
+  await page.goBack()
+  await expect(filter.getByRole("radio", { name: "2", exact: true })).toBeChecked()
+  await expect(songs).toHaveText([/Vent/])
+  await page.getByRole("searchbox").fill("")
+  await filter.getByText("Tous", { exact: true }).click()
+  await expect(songs).toHaveCount(4)
+  await noSidewaysScroll(page)
+})

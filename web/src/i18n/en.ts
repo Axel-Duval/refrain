@@ -44,6 +44,10 @@ export const en: { readonly [K in keyof typeof fr]: (typeof fr)[K] extends strin
   "list.sort.title": "Title",
   "list.sort.artist": "Artist",
   "list.sort.recent": "Recent",
+  "list.capo": "Capo",
+  "list.capo.filter": "Filter by capo",
+  "list.capo.all": "All",
+  "list.capo.none": "None",
   "list.noMatch": "No song found.",
 
   "song.missing": "This song is not in your songbook.",

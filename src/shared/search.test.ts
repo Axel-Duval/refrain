@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { searchSongs, sortSongs } from "./search.ts"
+import { caposOf, searchSongs, sortSongs } from "./search.ts"
 
 const song = (title: string, artist: string, content = "", createdAt = "") => ({ title, artist, content, createdAt })
 const songs = [
@@ -17,6 +17,12 @@ describe("searchSongs", () => {
   })
   it("finds lyrics cut by a chord, after the songs matching by name", () => {
     expect(titles(searchSongs(songs, "soleil"))).toEqual(["Soleil", "Été 90"])
+  })
+})
+
+describe("caposOf", () => {
+  it("lists each position once, in fret order", () => {
+    expect(caposOf([{ capo: 10 }, { capo: 2 }, { capo: 0 }, { capo: 2 }])).toEqual([0, 2, 10])
   })
 })
 

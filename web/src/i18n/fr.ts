@@ -44,6 +44,10 @@ export const fr = {
   "list.sort.title": "Titre",
   "list.sort.artist": "Artiste",
   "list.sort.recent": "Récentes",
+  "list.capo": "Capo",
+  "list.capo.filter": "Filtrer par capo",
+  "list.capo.all": "Tous",
+  "list.capo.none": "Sans",
   "list.noMatch": "Aucune chanson trouvée.",
 
   "song.missing": "Cette chanson n'est pas dans ton carnet.",

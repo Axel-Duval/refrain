@@ -25,6 +25,10 @@ export const searchSongs = <S extends Searchable>(songs: ReadonlyArray<S>, query
   return [...byName, ...byLyrics]
 }
 
+// The capo positions found in the songs, 0 (no capo) first.
+export const caposOf = (songs: ReadonlyArray<Pick<Song, "capo">>): ReadonlyArray<number> =>
+  [...new Set(songs.map((song) => song.capo))].sort((a, b) => a - b)
+
 const compare = (a: string, b: string) => a.localeCompare(b, "fr", { sensitivity: "base", numeric: true })
 
 export const SORTS = ["title", "artist", "recent"] as const

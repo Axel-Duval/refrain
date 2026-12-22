@@ -30,7 +30,7 @@ The interface is available in **French** and **English**.
 - **Offline**: the whole songbook is copied to the device, including songs you never opened. It stays readable when the session expires.
 - **Made for playing**: each chord sits above its syllable and lines wrap to the screen. Transposition, text size, automatic scrolling at your speed, and the screen stays on.
 - **Editing**: fix a chord or a word, or type a song in. Pasted text with the chords above the lyrics is converted.
-- **Search** by title, artist or lyrics.
+- **Search** by title, artist or lyrics, and filter by capo position.
 - **Accounts**: one private songbook per person.
 - **Backup**: JSON export and import.
 

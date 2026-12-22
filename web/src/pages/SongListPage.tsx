@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n/index.ts"
-import { searchSongs, sortSongs, SORTS } from "@shared/search.ts"
+import { caposOf, searchSongs, sortSongs, SORTS } from "@shared/search.ts"
 import type { Sort } from "@shared/search.ts"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
@@ -12,14 +12,25 @@ export function SongListPage() {
   const { songs } = useSnapshot()
   const { t } = useI18n()
   const [params, setParams] = useSearchParams()
-  // Typed in local state, mirrored in the address so that going back restores the search.
+  // Kept in local state, mirrored in the address so that going back restores the search and the filter.
   const [query, setQuery] = useState(params.get("q") ?? "")
+  const [chosenCapo, setChosenCapo] = useState(params.get("capo"))
   const [sort, setSort] = useStored<Sort>("sort", (stored) => SORTS.find((value) => value === stored) ?? "title")
 
-  useEffect(() => setParams(query === "" ? {} : { q: query }, { replace: true }), [query, setParams])
+  const capos = useMemo(() => caposOf(songs), [songs])
+  // A position that no song uses any more filters nothing.
+  const capo = capos.find((fret) => String(fret) === chosenCapo) ?? null
+
+  useEffect(
+    () => setParams({ ...(query !== "" && { q: query }), ...(chosenCapo !== null && { capo: chosenCapo }) }, { replace: true }),
+    [query, chosenCapo, setParams]
+  )
 
   const sorted = useMemo(() => sortSongs(songs, sort), [songs, sort])
-  const results = useMemo(() => searchSongs(sorted, query), [sorted, query])
+  const results = useMemo(
+    () => searchSongs(capo === null ? sorted : sorted.filter((song) => song.capo === capo), query),
+    [sorted, query, capo]
+  )
 
   if (songs.length === 0)
     return (
@@ -46,13 +57,31 @@ export function SongListPage() {
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
-      <ChipGroup className="mb-4" aria-label={t("list.sort")}>
+      <ChipGroup className="mb-3 last-of-type:mb-4" aria-label={t("list.sort")}>
         {SORTS.map((value) => (
           <ChoiceChip key={value} name="sort" checked={sort === value} onChange={() => setSort(value)}>
             {t(`list.sort.${value}`)}
           </ChoiceChip>
         ))}
       </ChipGroup>
+      {capos.length > 1 && (
+        <ChipGroup className="mb-4 items-center" aria-label={t("list.capo.filter")}>
+          <span className="mr-1 text-[0.92rem] font-extrabold" aria-hidden="true">
+            {t("list.capo")}
+          </span>
+          {[null, ...capos].map((fret) => (
+            <ChoiceChip
+              key={fret}
+              name="capo"
+              className="min-w-[44px] justify-center px-[0.8rem]"
+              checked={capo === fret}
+              onChange={() => setChosenCapo(fret === null ? null : String(fret))}
+            >
+              {fret === null ? t("list.capo.all") : fret === 0 ? t("list.capo.none") : fret}
+            </ChoiceChip>
+          ))}
+        </ChipGroup>
+      )}
       {results.length === 0 ? (
         <Empty as="p">{t("list.noMatch")}</Empty>
       ) : (
