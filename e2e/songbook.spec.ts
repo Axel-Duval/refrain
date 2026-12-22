@@ -1,0 +1,176 @@
+import { expect, test as base } from "@playwright/test"
+import type { Page } from "@playwright/test"
+import { readFileSync } from "node:fs"
+import { SONG_URL } from "../src/server/test-pages.ts"
+
+// Every test is its own person, with an empty songbook.
+const test = base.extend<{ page: Page }>({
+  page: async ({ context, page }, use, info) => {
+    await context.addCookies([{ name: "person", value: info.testId, domain: "localhost", path: "/" }])
+    await page.goto("/")
+    await page.getByRole("link", { name: "Se connecter" }).click()
+    await expect(page.getByText("Ton carnet est vide.")).toBeVisible()
+    await use(page)
+  }
+})
+
+const addByHand = async (page: Page, title: string, content: string) => {
+  await page.goto("/songs/new")
+  await page.getByRole("button", { name: "Saisir à la main" }).click()
+  await page.getByLabel("Titre").fill(title)
+  await page.getByLabel("Texte de la chanson").fill(content)
+  await page.getByRole("button", { name: "Enregistrer" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible()
+}
+
+const appStored = (page: Page) => page.evaluate(async () => void (await navigator.serviceWorker.ready))
+const noSidewaysScroll = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+
+test("imports a song from its link and plays it", async ({ page }) => {
+  await page.getByRole("link", { name: "Ajouter une chanson" }).click()
+  await page.getByLabel("Lien de la chanson").fill("https://example.com/song")
+  await page.getByRole("button", { name: "Importer" }).click()
+  await expect(page.getByRole("alert")).toContainText("Ce site n'est pas pris en charge")
+
+  await page.getByLabel("Lien de la chanson").fill(SONG_URL)
+  await page.getByRole("button", { name: "Importer" }).click()
+  await expect(page.getByLabel("Titre")).toHaveValue("Petit vent")
+  await page.getByRole("button", { name: "Enregistrer" }).click()
+
+  await expect(page.getByRole("heading", { name: "Petit vent" })).toBeVisible()
+  await expect(page.getByText("Capo 2")).toBeVisible()
+  const song = page.getByTestId("song")
+  await expect(song).toContainText("F#m7")
+  await page.getByRole("button", { name: "Monter d'un demi-ton" }).click()
+  await expect(song).toContainText("Gm7")
+  await expect(song).not.toContainText("F#m7")
+  await noSidewaysScroll(page)
+
+  // The choice is kept for the next time.
+  await page.reload()
+  await expect(song).toContainText("Gm7")
+})
+
+test("puts each chord above its syllable", async ({ page }) => {
+  await addByHand(page, "Repère", "[Am]Le vent se l[G]ève enfin ce soir et nous emporte [F]loin")
+  const song = page.getByTestId("song")
+  const left = async (text: string) => (await song.getByText(text, { exact: true }).boundingBox())!
+  for (const [chord, syllable] of [
+    ["G", "ève "],
+    ["F", "loin"]
+  ] as const) {
+    const above = await left(chord)
+    const below = (await song
+      .locator("span.whitespace-pre")
+      .filter({ hasText: new RegExp(`^${syllable.trim()}\\s*$`) })
+      .boundingBox())!
+    expect(Math.abs(above.x - below.x)).toBeLessThan(1)
+    expect(above.y).toBeLessThan(below.y)
+  }
+
+  // A chord wider than its syllable leaves no hole in the word, but never runs into the next chord.
+  await addByHand(page, "Serré", "[F#m7b5]l[Bbmaj7]es oiseaux\n[F#m7b5]l'oiseau qui chante")
+  const width = async (text: string) => (await song.locator("span.whitespace-pre").filter({ hasText: text }).boundingBox())!
+  const [first, second] = [(await song.getByText("F#m7b5").first().boundingBox())!, await left("Bbmaj7")]
+  expect(first.x + first.width).toBeLessThanOrEqual(second.x)
+  const [start, next] = [await width("l'oiseau"), await width("qui")]
+  expect(next.x - (start.x + start.width)).toBeLessThan(1)
+})
+
+test("opens every song without a connection, even never opened before", async ({ context, page }) => {
+  await addByHand(page, "Jamais ouverte ailleurs", "[C]La la la")
+  await addByHand(page, "Deuxième", "[Em]Na na na")
+  await appStored(page)
+  await context.setOffline(true)
+
+  const reopened = await context.newPage()
+  await reopened.goto("/")
+  await expect(reopened.getByText("Hors ligne")).toBeVisible()
+  await expect(reopened.getByRole("listitem")).toHaveCount(2)
+  await reopened.getByRole("searchbox").fill("la la")
+  await reopened.getByRole("link", { name: "Jamais ouverte" }).click()
+  await expect(reopened.getByTestId("song")).toContainText("La la la")
+  await reopened.reload()
+  await expect(reopened.getByTestId("song")).toContainText("La la la")
+  await expect(reopened.getByRole("link", { name: "Modifier" })).toHaveCount(0)
+})
+
+test("keeps the songs readable when the session is over, and none after signing out", async ({ context, page }) => {
+  await addByHand(page, "Toujours là", "[C]La la la")
+  await context.clearCookies({ name: "refrain_session" })
+  await page.goto("/")
+  await expect(page.getByText("Session expirée")).toBeVisible()
+  await page.getByRole("link", { name: "Toujours là" }).click()
+  await expect(page.getByTestId("song")).toContainText("La la la")
+
+  await page.goto("/")
+  const popup = page.waitForEvent("popup")
+  await page.getByRole("button", { name: "Se reconnecter" }).click()
+  await popup
+  await expect(page.getByText("Session expirée")).toHaveCount(0)
+
+  await page.goto("/settings")
+  await page.getByRole("button", { name: "Se déconnecter" }).click()
+  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible()
+  await context.setOffline(true)
+  await appStored(page)
+  await page.reload()
+  await expect(page.getByText("Aucune chanson n'est encore enregistrée")).toBeVisible()
+})
+
+test("converts pasted chords, warns before losing a change, edits and deletes", async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/songs/new")
+  await page.getByRole("button", { name: "Saisir à la main" }).click()
+  await page.getByLabel("Titre").fill("Collée")
+  await page.evaluate(() => navigator.clipboard.writeText("Am      G\nBonjour vous"))
+  await page.getByLabel("Texte de la chanson").focus()
+  await page.keyboard.press("ControlOrMeta+V")
+  await expect(page.getByLabel("Texte de la chanson")).toHaveValue("[Am]Bonjour [G]vous")
+
+  await page.getByRole("link", { name: "Réglages" }).click()
+  await expect(page.getByRole("alertdialog")).toContainText("Quitter sans enregistrer")
+  await page.getByRole("button", { name: "Rester" }).click()
+  await page.getByRole("button", { name: "Enregistrer" }).click()
+
+  await page.getByRole("link", { name: "Modifier" }).click()
+  await page.getByLabel("Titre").fill("Corrigée")
+  await page.getByRole("button", { name: "Enregistrer" }).click()
+  await expect(page.getByRole("heading", { name: "Corrigée" })).toBeVisible()
+
+  await page.getByRole("link", { name: "Modifier" }).click()
+  await page.getByRole("button", { name: "Supprimer" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click()
+  await expect(page.getByText("Ton carnet est vide.")).toBeVisible()
+})
+
+test("scrolls on its own to the end of the song", async ({ page }) => {
+  await addByHand(page, "Longue", Array.from({ length: 24 }, (_, index) => `[C]Ligne ${index}`).join("\n"))
+  await page.getByRole("button", { name: "Lancer le défilement" }).click()
+  await expect(page.getByText("Vitesse 4")).toBeVisible()
+  for (let n = 0; n < 16; n++) await page.getByRole("button", { name: "Défiler plus vite" }).click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50)
+  // Stops by itself, and the last line is not hidden by the toolbar.
+  await expect(page.getByRole("button", { name: "Lancer le défilement" })).toBeVisible({ timeout: 20_000 })
+  const last = (await page.getByText("23", { exact: false }).last().boundingBox())!
+  const toolbar = (await page.getByRole("toolbar").boundingBox())!
+  expect(last.y + last.height).toBeLessThan(toolbar.y)
+})
+
+test("accepts a link shared from the phone, and exports then restores the songbook", async ({ page }) => {
+  await page.goto(`/songs/new?title=Petit+vent&text=${encodeURIComponent(`Regarde ça ${SONG_URL}`)}`)
+  await expect(page.getByLabel("Titre")).toHaveValue("Petit vent")
+  await page.getByRole("button", { name: "Enregistrer" }).click()
+  await expect(page.getByRole("heading", { name: "Petit vent" })).toBeVisible()
+  await page.goto(`/songs/new?url=${encodeURIComponent(SONG_URL)}`)
+  await expect(page.getByText("Déjà dans ton carnet")).toBeVisible()
+
+  await page.goto("/settings")
+  const download = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Exporter" }).click()
+  const path = await (await download).path()
+  expect(JSON.parse(readFileSync(path, "utf8")).songs).toHaveLength(1)
+  await page.getByLabel("Fichier de sauvegarde").setInputFiles({ name: "b.json", mimeType: "application/json", buffer: readFileSync(path) })
+  await expect(page.getByRole("status")).toContainText("1 déjà dans le carnet")
+})
