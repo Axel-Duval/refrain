@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { makeAppLayer } from "./App.ts"
 import { Client } from "./test-client.ts"
 import { FakeOidcProvider, signIn } from "./test-oidc.ts"
-import { SONG_URL, ultimateGuitarPage } from "./test-pages.ts"
+import { BOITE_URL, boiteAChansonsPage, SONG_URL, ultimateGuitarPage } from "./test-pages.ts"
 
 const SONG = { title: "Petit vent", artist: "Les Éoliennes", content: "[Bm]Un petit vent", capo: 0, tuning: "", sourceUrl: "" }
 
@@ -114,6 +114,28 @@ describe("import from a link", () => {
       sourceUrl: SONG_URL
     })
     expect((await axel.call("GET", "/api/songs")).json).toEqual([])
+  })
+
+  it("reads a page of La Boîte à chansons", async () => {
+    site = () => new Response(boiteAChansonsPage())
+    expect((await importUrl(BOITE_URL)).json).toEqual({
+      title: "L'orage (d'été)",
+      artist: "Les Éoliennes",
+      content: ["Intro :[Em] [Bb]", "", "[Em]Le ciel gron[G]de", "sans accord & sans bruit", "", "[Refrain]", "[D]Encore"].join("\n"),
+      capo: 4,
+      tuning: "",
+      sourceUrl: BOITE_URL
+    })
+    for (const [capo, fret] of [
+      ["", 0],
+      ["Capo IX", 9],
+      ["Capo 2", 2]
+    ] as const) {
+      site = () => new Response(boiteAChansonsPage({ capo, tuning: "Accordage : D–A–D–G–B–E (Drop D)" }))
+      expect((await importUrl(BOITE_URL)).json, capo).toMatchObject({ capo: fret, tuning: "D–A–D–G–B–E (Drop D)" })
+    }
+    site = () => new Response("<html><title>Accueil</title></html>")
+    expect((await importUrl(BOITE_URL)).json.code).toBe("noSongFound")
   })
 
   it("leaves capo and tuning out when the page has none", async () => {

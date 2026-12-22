@@ -34,3 +34,19 @@ export const ultimateGuitarPage = (overrides: { readonly content?: string; reado
 }
 
 export const SONG_URL = "https://tabs.ultimate-guitar.com/tab/les-eoliennes/petit-vent-chords-1"
+
+// A song page as La Boîte à chansons serves it, with the same markup. The song is made up.
+const chord = (name: string) => `<span class="sI"><span class="a" data-a="${name}" data-aff="${name}" data-i="0"></span></span>`
+
+export const boiteAChansonsPage = (overrides: { readonly capo?: string; readonly tuning?: string } = {}) => `<!doctype html><html><head>
+<meta property="og:title" content="L&#039;orage (d&#039;été) (Les Éoliennes) - Paroles et accords - La Boîte à chansons &#9835;"></head><body>
+<h1><div id="dTitreChanson">L'ORAGE (D'ÉTÉ)</div></h1>
+<div style="display:none;" class="dCapo" id="dAccordage">${overrides.tuning ?? "Accordage : E–A–D–G–B–E (Standard)"}</div>
+<div class="dCapo" id="dCapo">${overrides.capo ?? "Capo IV"}</div>
+<div id="dPartitionText"><div class="dTonalite">Tonalité :<ul><li>B</li></ul></div>
+<div style="display:none;" id="divPartitionPerso" class="divPartition"></div>
+<div id="divPartition" class="divPartition"><div class="pLI">  Intro&nbsp;:${chord("Em")} ${chord("B♭")}\r
+</div><div class="pLVV"></div><div class="pL"> ${chord("Em")}Le ciel gron${chord("G")}de</div><div class="pL"> sans accord &amp; sans bruit</div><div class="pLVV"></div><div class="pL"> Refrain :</div><div class="pL"> ${chord("D")}Encore</div></div></div>
+<div class="dCadre"><h4>Contributions</h4></div></body></html>`
+
+export const BOITE_URL = "https://www.boiteachansons.net/partitions/les-eoliennes/l-orage"

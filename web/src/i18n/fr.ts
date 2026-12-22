@@ -65,7 +65,7 @@ export const fr = {
 
   "import.title": "Ajouter une chanson",
   "import.link": "Lien de la chanson",
-  "import.sites": "Site pris en charge : Ultimate Guitar.",
+  "import.sites": "Sites pris en charge : Ultimate Guitar et La Boîte à chansons.",
   "import.submit": "Importer",
   "import.busy": "Import en cours…",
   "import.manual": "Saisir à la main",

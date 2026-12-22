@@ -5,7 +5,7 @@ Tu donnes le lien d'une chanson, Refrain la garde.
 
 ## Fonctions
 
-- **Import par lien** : Ultimate Guitar pour l'instant. Sur Android, l'app installée apparaît aussi dans le menu Partager.
+- **Import par lien** : Ultimate Guitar et La Boîte à chansons. Sur Android, l'app installée apparaît aussi dans le menu Partager.
 - **Hors ligne** : tout le carnet est copié sur l'appareil, même les chansons jamais ouvertes, et reste lisible si la session expire.
 - **Lecture** : accords au-dessus de la bonne syllabe, transposition, taille du texte, défilement automatique, écran toujours allumé.
 - **Saisie à la main** : un texte collé avec les accords au-dessus des paroles est converti.

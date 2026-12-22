@@ -65,7 +65,7 @@ export const en: { readonly [K in keyof typeof fr]: (typeof fr)[K] extends strin
 
   "import.title": "Add a song",
   "import.link": "Link to the song",
-  "import.sites": "Supported site: Ultimate Guitar.",
+  "import.sites": "Supported sites: Ultimate Guitar and La Boîte à chansons.",
   "import.submit": "Import",
   "import.busy": "Importing…",
   "import.manual": "Type it in",

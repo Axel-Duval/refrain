@@ -1,3 +1,4 @@
+import { readBoiteAChansons } from "./boiteAChansons.ts"
 import { readUltimateGuitar } from "./ultimateGuitar.ts"
 
 export interface SongPage {
@@ -16,7 +17,10 @@ export interface Site {
 
 // The sites songs can be imported from. The server downloads from these domains only: a link cannot make it reach
 // anything else, its own network included.
-const SITES: ReadonlyArray<Site> = [{ domain: "ultimate-guitar.com", read: readUltimateGuitar }]
+const SITES: ReadonlyArray<Site> = [
+  { domain: "ultimate-guitar.com", read: readUltimateGuitar },
+  { domain: "boiteachansons.net", read: readBoiteAChansons }
+]
 
 export const siteOf = (url: URL): Site | undefined =>
   url.protocol === "https:" && url.port === ""
